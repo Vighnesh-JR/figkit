@@ -28,9 +28,9 @@ classifiers = [
 # Extra colormaps, aliased under fk.* (e.g. fk.batlow, fk.thermal, fk.fire)
 all = ["cmcrameri", "cmocean", "colorcet"]
 
-# [project.urls]
-# Homepage = "https://github.com/<you>/figkit"
-# Documentation = "https://<you>.github.io/figkit/"
+[project.urls]
+Homepage = "https://github.com/Vighnesh-JR/figkit"
+Documentation = "https://vighnesh-jr.github.io/figkit/"
 
 [tool.setuptools.dynamic]
 version = { attr = "figkit.__version__" }

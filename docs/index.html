@@ -185,11 +185,12 @@
     <div>
       <h1>figkit</h1>
       <p>Colormaps, colour cycles, linestyles and figure styles for scientific plots with matplotlib, plus plot helpers with clean, arrowed axes.</p>
-      <div class="code"><pre>pip install .</pre><button class="copy" type="button">Copy</button></div>
+      <div class="code"><pre>pip install git+https://github.com/Vighnesh-JR/figkit.git</pre><button class="copy" type="button">Copy</button></div>
       <div class="badges">
         <span class="badge">Python ≥ 3.9</span>
         <span class="badge">matplotlib ≥ 3.6</span>
         <span class="badge">MIT</span>
+        <a class="badge" href="https://github.com/Vighnesh-JR/figkit">GitHub ↗</a>
       </div>
     </div>
     <img src="images/jupiter_ember.png" alt="A Jupiter-like planet with belts, zones and a great spot, coloured with the fk.ember colormap" width="360" height="360">
@@ -198,12 +199,14 @@
   <section id="install">
     <h2>Installation</h2>
     <p class="lede">figkit needs Python 3.9 or newer. pip installs its dependencies, matplotlib, numpy and cycler, automatically.</p>
-    <p>From a clone of the repository:</p>
-    <div class="code"><pre>git clone &lt;repo-url&gt;
+    <p>Straight from GitHub:</p>
+    <div class="code"><pre>pip install git+https://github.com/Vighnesh-JR/figkit.git</pre><button class="copy" type="button">Copy</button></div>
+    <p>To also get the extra colormaps from cmcrameri, cmocean and colorcet:</p>
+    <div class="code"><pre>pip install "figkit[all] @ git+https://github.com/Vighnesh-JR/figkit.git"</pre><button class="copy" type="button">Copy</button></div>
+    <p>To work on figkit itself, clone it and install in editable mode, so changes take effect without reinstalling:</p>
+    <div class="code"><pre>git clone https://github.com/Vighnesh-JR/figkit.git
 cd figkit
-pip install .</pre><button class="copy" type="button">Copy</button></div>
-    <p>Use <code>pip install -e .</code> instead when you are editing figkit itself, so changes take effect without reinstalling. To also get the extra colormaps from cmcrameri, cmocean and colorcet:</p>
-    <div class="code"><pre>pip install ".[all]"</pre><button class="copy" type="button">Copy</button></div>
+pip install -e ".[all]"</pre><button class="copy" type="button">Copy</button></div>
   </section>
 
   <section id="quickstart">

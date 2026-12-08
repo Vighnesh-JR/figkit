@@ -4,7 +4,7 @@ Colormaps, colour cycles, linestyles and figure styles for scientific plots with
 
 ![Jupiter-like planet drawn with fk.ember](docs/images/jupiter_ember.png)
 
-**Documentation:** open [`docs/index.html`](docs/index.html), or the hosted version once GitHub Pages is set up (see [Docs](#docs)).
+**Documentation:** [vighnesh-jr.github.io/figkit](https://vighnesh-jr.github.io/figkit/) (or open [`docs/index.html`](docs/index.html) locally).
 
 ## Contents
 
@@ -23,20 +23,24 @@ Colormaps, colour cycles, linestyles and figure styles for scientific plots with
 
 figkit needs Python 3.9 or newer. pip installs its dependencies (matplotlib, numpy and cycler) automatically.
 
-From a clone of the repository:
+Straight from GitHub:
 
 ```bash
-git clone <repo-url>
-cd figkit
-pip install .
+pip install git+https://github.com/Vighnesh-JR/figkit.git
 ```
-
-Use `pip install -e .` instead if you are editing figkit itself, so your changes take effect without reinstalling.
 
 To also get the extra colormaps from cmcrameri, cmocean and colorcet:
 
 ```bash
-pip install ".[all]"
+pip install "figkit[all] @ git+https://github.com/Vighnesh-JR/figkit.git"
+```
+
+To work on figkit itself, clone it and install in editable mode, so your changes take effect without reinstalling:
+
+```bash
+git clone https://github.com/Vighnesh-JR/figkit.git
+cd figkit
+pip install -e ".[all]"
 ```
 
 ## Quick start
