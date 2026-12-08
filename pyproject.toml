@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "figkit"
+dynamic = ["version"]                      # read from figkit.__version__
+description = "Colormaps, colour cycles, linestyles and figure styles for scientific plots with matplotlib"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Vighnesh JR" }]
+requires-python = ">=3.9"
+dependencies = [
+    "matplotlib>=3.6",
+    "numpy",
+    "cycler",
+]
+keywords = ["matplotlib", "colormap", "plotting", "scientific", "visualization"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Framework :: Matplotlib",
+    "Topic :: Scientific/Engineering :: Visualization",
+    "Intended Audience :: Science/Research",
+]
+
+[project.optional-dependencies]
+# Extra colormaps, aliased under fk.* (e.g. fk.batlow, fk.thermal, fk.fire)
+all = ["cmcrameri", "cmocean", "colorcet"]
+
+# [project.urls]
+# Homepage = "https://github.com/<you>/figkit"
+# Documentation = "https://<you>.github.io/figkit/"
+
+[tool.setuptools.dynamic]
+version = { attr = "figkit.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["figkit*"]                      # tests/, images/ and docs/ stay out

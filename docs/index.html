@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>figkit — documentation</title>
+<meta name="description" content="figkit: colormaps, colour cycles, linestyles and figure styles for scientific plots with matplotlib.">
+<style>
+  :root {
+    --ink: #262422;
+    --ink-2: #57524f;
+    --muted: #77706E;
+    --line: #e6e2de;
+    --paper: #ffffff;
+    --tint: #f7f5f2;
+    --accent: #5878A3;
+    --accent-ink: #3f5b82;
+    --code-bg: #f4f2ef;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --side: 230px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent-ink); text-underline-offset: 2px; }
+  img { max-width: 100%; height: auto; display: block; }
+  [hidden] { display: none !important; }
+
+  /* ---------- layout ---------- */
+  .sidebar {
+    position: fixed; inset: 0 auto 0 0; width: var(--side);
+    padding: 32px 22px; border-right: 1px solid var(--line);
+    overflow-y: auto; background: var(--paper);
+  }
+  .brand { font: 600 26px/1 var(--serif); color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
+  .brand small { display: block; margin-top: 8px; font: 13px var(--mono); color: var(--muted); }
+  .sidebar nav { margin-top: 28px; display: flex; flex-direction: column; gap: 2px; }
+  .sidebar nav a {
+    color: var(--ink-2); text-decoration: none; font-size: 14.5px;
+    padding: 5px 10px; border-radius: 6px; border-left: 2px solid transparent;
+  }
+  .sidebar nav a:hover { background: var(--tint); color: var(--ink); }
+  .sidebar nav a.active { color: var(--accent-ink); border-left-color: var(--accent); background: var(--tint); }
+  .sidebar nav .group { margin: 16px 10px 4px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+  main { margin-left: var(--side); padding: 0 56px 96px; max-width: calc(var(--side) + 960px); }
+  section { padding-top: 56px; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+  h2 { font-size: 30px; margin: 0 0 6px; }
+  h3 { font-size: 20px; margin: 32px 0 8px; }
+  section h3 > code { font-size: 14.5px; font-weight: 600; background: none; padding: 0; line-height: 1.5; }
+  .lede { color: var(--ink-2); margin: 0 0 22px; max-width: 64ch; }
+  p, li { max-width: 72ch; }
+
+  /* ---------- hero ---------- */
+  .hero {
+    display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center;
+    padding: 64px 0 40px; border-bottom: 1px solid var(--line);
+  }
+  .hero h1 { font-size: 56px; line-height: 1; margin: 0 0 18px; }
+  .hero p { font-size: 18.5px; color: var(--ink-2); margin: 0 0 26px; }
+  .hero img { width: 100%; max-width: 360px; margin-left: auto; filter: drop-shadow(0 18px 30px rgba(60, 30, 10, 0.18)); }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .badge { font: 12.5px var(--mono); color: var(--ink-2); background: var(--tint); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+
+  /* ---------- code ---------- */
+  pre, code { font-family: var(--mono); font-size: 14px; }
+  :not(pre) > code { background: var(--code-bg); padding: 1px 6px; border-radius: 4px; font-size: 0.88em; }
+  .code { position: relative; margin: 14px 0 20px; }
+  .code pre {
+    margin: 0; padding: 16px 18px; background: var(--code-bg); border: 1px solid var(--line);
+    border-radius: 10px; overflow-x: auto; line-height: 1.55;
+  }
+  .code .copy {
+    position: absolute; top: 8px; right: 8px; font: 12px var(--sans); color: var(--ink-2);
+    background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px;
+    cursor: pointer; opacity: 0; transition: opacity .15s;
+  }
+  .code:hover .copy, .code .copy:focus-visible { opacity: 1; }
+  .tok-c { color: #8c8580; font-style: italic; }
+  .tok-s { color: #8a5a2b; }
+  .tok-k { color: #6A3E74; }
+
+  /* ---------- tables ---------- */
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 22px; font-size: 15px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--ink-2); font-size: 13px; letter-spacing: 0.03em; text-transform: uppercase; }
+  td code { white-space: nowrap; }
+
+  /* ---------- figures ---------- */
+  figure { margin: 18px 0 26px; }
+  figure img { border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); }
+  .tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--tint); border: 1px solid var(--line); border-radius: 10px; margin: 6px 0 4px; }
+  .tabs button {
+    font: 14px var(--mono); color: var(--ink-2); background: transparent; border: 0;
+    padding: 6px 14px; border-radius: 7px; cursor: pointer;
+  }
+  .tabs button[aria-selected="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+
+  /* ---------- palettes ---------- */
+  .palette { margin: 18px 0 26px; }
+  .palette-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+  .palette-head strong { font: 600 17px var(--serif); }
+  .palette-head code { font-size: 13px; color: var(--muted); background: none; padding: 0; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .swatch {
+    display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 9px;
+    overflow: hidden; background: var(--paper); cursor: pointer; text-align: left; padding: 0; font: inherit;
+  }
+  .swatch:hover { border-color: #cfc9c3; }
+  .swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .swatch .chip { height: 54px; }
+  .swatch .meta { padding: 6px 9px 8px; line-height: 1.3; }
+  .swatch .meta b { display: block; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .swatch .meta span { font: 12px var(--mono); color: var(--muted); }
+
+  /* ---------- colormaps ---------- */
+  .cmap-group h3 { margin-top: 26px; }
+  .cmaps { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px 22px; }
+  .cmap { display: grid; gap: 5px; background: none; border: 0; padding: 4px 0; text-align: left; cursor: pointer; font: inherit; }
+  .cmap .bar { height: 26px; border-radius: 6px; border: 1px solid rgba(0,0,0,.06); }
+  .cmap .name { font: 13.5px var(--mono); color: var(--ink-2); }
+  .cmap:hover .name { color: var(--accent-ink); }
+  .cmap:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+  /* ---------- gallery ---------- */
+  .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 16px; }
+  .gallery figure { margin: 0; text-align: center; }
+  .gallery img { border: 0; background: none; }
+  .gallery figcaption { font-family: var(--mono); }
+
+  .note { border-left: 3px solid var(--accent); background: var(--tint); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 16px 0; color: var(--ink-2); }
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); opacity: 0;
+    background: var(--ink); color: #fff; font: 14px var(--sans); padding: 9px 16px; border-radius: 8px;
+    transition: opacity .2s, transform .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  footer { margin-top: 72px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+
+  @media (max-width: 900px) {
+    .sidebar { position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 20px; }
+    .sidebar nav { flex-direction: row; flex-wrap: wrap; margin-top: 14px; }
+    .sidebar nav .group { display: none; }
+    main { margin-left: 0; padding: 0 20px 64px; }
+    .hero, .two { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 44px; }
+    .hero img { margin: 0 auto; max-width: 280px; }
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a class="brand" href="#top">figkit<small id="version">v0.1.0</small></a>
+  <nav aria-label="Sections">
+    <span class="group">Start</span>
+    <a href="#install">Installation</a>
+    <a href="#quickstart">Quick start</a>
+    <span class="group">Look</span>
+    <a href="#styles">Styles</a>
+    <a href="#palettes">Palettes</a>
+    <a href="#cycles">Colour cycles</a>
+    <a href="#colormaps">Colormaps</a>
+    <a href="#linestyles">Linestyles</a>
+    <span class="group">Plot</span>
+    <a href="#helpers">Plot helpers</a>
+    <a href="#gallery">Gallery</a>
+    <span class="group">More</span>
+    <a href="#develop">Development</a>
+  </nav>
+</aside>
+
+<main id="top">
+
+  <header class="hero">
+    <div>
+      <h1>figkit</h1>
+      <p>Colormaps, colour cycles, linestyles and figure styles for scientific plots with matplotlib, plus plot helpers with clean, arrowed axes.</p>
+      <div class="code"><pre>pip install .</pre><button class="copy" type="button">Copy</button></div>
+      <div class="badges">
+        <span class="badge">Python ≥ 3.9</span>
+        <span class="badge">matplotlib ≥ 3.6</span>
+        <span class="badge">MIT</span>
+      </div>
+    </div>
+    <img src="images/jupiter_ember.png" alt="A Jupiter-like planet with belts, zones and a great spot, coloured with the fk.ember colormap" width="360" height="360">
+  </header>
+
+  <section id="install">
+    <h2>Installation</h2>
+    <p class="lede">figkit needs Python 3.9 or newer. pip installs its dependencies, matplotlib, numpy and cycler, automatically.</p>
+    <p>From a clone of the repository:</p>
+    <div class="code"><pre>git clone &lt;repo-url&gt;
+cd figkit
+pip install .</pre><button class="copy" type="button">Copy</button></div>
+    <p>Use <code>pip install -e .</code> instead when you are editing figkit itself, so changes take effect without reinstalling. To also get the extra colormaps from cmcrameri, cmocean and colorcet:</p>
+    <div class="code"><pre>pip install ".[all]"</pre><button class="copy" type="button">Copy</button></div>
+  </section>
+
+  <section id="quickstart">
+    <h2>Quick start</h2>
+    <p class="lede">Pick a style, then plot as usual. Colormaps are available by name as soon as figkit is imported.</p>
+    <div class="code"><pre><span class="tok-k">import</span> numpy <span class="tok-k">as</span> np
+<span class="tok-k">import</span> matplotlib.pyplot <span class="tok-k">as</span> plt
+<span class="tok-k">import</span> figkit
+
+figkit.style.use(<span class="tok-s">"mdoplain"</span>)          <span class="tok-c"># fonts, sizes, axes colour, MDO colour cycle</span>
+
+x = np.linspace(<span class="tok-s">0</span>, <span class="tok-s">10</span>, <span class="tok-s">200</span>)
+fig, ax = plt.subplots()
+figkit.axesplot(x, np.sin(x), ax=ax)  <span class="tok-c"># like ax.plot, with arrowed axes</span>
+ax.imshow(data, cmap=<span class="tok-s">"fk.ember"</span>)    <span class="tok-c"># any fk.* colormap</span>
+plt.show()</pre><button class="copy" type="button">Copy</button></div>
+  </section>
+
+  <section id="styles">
+    <h2>Styles</h2>
+    <p class="lede">Each style sets fonts, sizes, tick directions and a default colour cycle with one call.</p>
+    <table>
+      <thead><tr><th>Name</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td><code>mdoplain</code></td><td>The default. Serif text, grey axes and labels, and the MDO colour cycle.</td></tr>
+        <tr><td><code>paper</code></td><td>Smaller serif text and the MIST colour cycle, for journal figures.</td></tr>
+        <tr><td><code>slides</code></td><td>Sans-serif, larger text and thicker lines for presentations.</td></tr>
+      </tbody>
+    </table>
+    <div class="code"><pre>figkit.style.use(<span class="tok-s">"paper"</span>)</pre><button class="copy" type="button">Copy</button></div>
+    <div class="tabs" role="tablist" aria-label="Style preview">
+      <button role="tab" aria-selected="true" data-style="mdoplain">mdoplain</button>
+      <button role="tab" aria-selected="false" data-style="paper">paper</button>
+      <button role="tab" aria-selected="false" data-style="slides">slides</button>
+    </div>
+    <figure>
+      <img class="style-img" data-style="mdoplain" src="images/style_mdoplain.png" alt="Line plot and bean-function contour drawn in the mdoplain style">
+      <img class="style-img" data-style="paper" src="images/style_paper.png" alt="Line plot and bean-function contour drawn in the paper style" hidden>
+      <img class="style-img" data-style="slides" src="images/style_slides.png" alt="Line plot and bean-function contour drawn in the slides style" hidden>
+      <figcaption>The same figure in each style: lines with <code>axesplot</code>, contours with <code>axescontour</code>.</figcaption>
+    </figure>
+    <p class="note">The axes colour of <code>mdoplain</code> is set by <code>c</code> in <code>figkit/style.py</code>. The serif styles ask for Times New Roman, which pip can't install; matplotlib falls back to DejaVu Serif when it is missing.</p>
+  </section>
+
+  <section id="palettes">
+    <h2>Palettes</h2>
+    <p class="lede">Named colours as dictionaries, lists and colour cycles. Click a swatch to copy its hex code.</p>
+    <div id="named-palettes"></div>
+    <h3>Every qualitative palette</h3>
+    <p>Also registered as <code>fk.&lt;name&gt;</code> colormaps, and each gets a colour cycle automatically.</p>
+    <div id="qual-palettes"></div>
+  </section>
+
+  <section id="cycles">
+    <h2>Colour cycles</h2>
+    <p class="lede">Set the colours that lines take in turn, from any palette or colormap.</p>
+    <div class="two">
+      <div>
+        <div class="code"><pre>figkit.use_cycle(<span class="tok-s">"mdo"</span>)                <span class="tok-c"># all new plots</span>
+figkit.use_cycle(<span class="tok-s">"mdo"</span>, n=<span class="tok-s">4</span>)           <span class="tok-c"># first 4 colours</span>
+figkit.use_cycle(<span class="tok-s">"ocean"</span>, n=<span class="tok-s">5</span>)         <span class="tok-c"># sampled from a colormap</span>
+ax.set_prop_cycle(figkit.cycle(<span class="tok-s">"vig"</span>)) <span class="tok-c"># one axes only</span>
+figkit.cycles                          <span class="tok-c"># every automatic cycle</span></pre><button class="copy" type="button">Copy</button></div>
+        <table>
+          <thead><tr><th>Function</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td><code>cycle(name, n=None)</code></td><td>A cycler. A palette gives its colours (first <code>n</code>); a colormap gives <code>n</code> evenly spaced samples (default 6). Without the <code>fk.</code> prefix, figkit's map wins over a matplotlib map of the same name.</td></tr>
+            <tr><td><code>use_cycle(name, n=None)</code></td><td>Sets <code>cycle(name, n)</code> as the default for new axes.</td></tr>
+            <tr><td><code>cycles</code></td><td>Dict of a cycle for every qualitative palette.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure><img src="images/cycle_mdo.png" alt="Nine sine curves drawn in the order of the MDO colour cycle" loading="lazy"><figcaption>The MDO cycle, in order.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="colormaps">
+    <h2>Colormaps</h2>
+    <p class="lede">Registered under the <code>fk.</code> prefix, each with a reversed version ending in <code>_r</code>. Click a colormap to copy its name.</p>
+    <div id="cmap-groups"></div>
+    <p class="note">With the <code>[all]</code> extras, cmcrameri, cmocean and colorcet maps are aliased too: <code>cmc.batlow</code> → <code>fk.batlow</code>, <code>cmo.thermal</code> → <code>fk.thermal</code>, <code>cet_fire</code> → <code>fk.fire</code>. <code>figkit.cmaps.missing</code> lists any that aren't installed.</p>
+    <h3>Adding a palette</h3>
+    <p>Put a list of hex colours under a name in the right dictionary in <code>figkit/cmap_palette.py</code> (<code>sequential</code>, <code>diverging</code>, <code>spectral</code>, <code>cyclic</code> or <code>qualitative</code>). It's registered as <code>fk.&lt;name&gt;</code> the next time figkit is imported.</p>
+  </section>
+
+  <section id="linestyles">
+    <h2>Linestyles</h2>
+    <p class="lede">Matplotlib's named styles plus a set of dash patterns, in one dictionary.</p>
+    <div class="code"><pre><span class="tok-k">from</span> figkit <span class="tok-k">import</span> linestyles
+
+ax.plot(x, y, linestyle=linestyles[<span class="tok-s">"dash_dense"</span>])</pre><button class="copy" type="button">Copy</button></div>
+    <figure><img src="images/linestyles.png" alt="Table of figkit linestyles with names, sample lines and dash codes" loading="lazy" style="max-width: 640px"></figure>
+  </section>
+
+  <section id="helpers">
+    <h2>Plot helpers</h2>
+    <p class="lede">Drop-in replacements for <code>ax.plot</code> and <code>ax.contour</code> with a cleaner axes look: no top or right spines, arrowheads at the ends of the axes, and about four ticks per axis.</p>
+
+    <h3><code>axesplot(*args, ax=None, nbins=4, arrowsize=20, **kwargs)</code></h3>
+    <div class="two">
+      <div>
+        <p>Same arguments as <code>ax.plot</code>. Returns the lines.</p>
+        <table>
+          <tbody>
+            <tr><td><code>ax</code></td><td>Axes to draw on; the current axes by default.</td></tr>
+            <tr><td><code>nbins</code></td><td>Maximum tick intervals per axis. <code>None</code> keeps matplotlib's automatic ticks.</td></tr>
+            <tr><td><code>arrowsize</code></td><td>Arrowhead size in points. Used on the first call for an axes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure><img src="images/axesplot.png" alt="Three damped oscillations drawn with axesplot" loading="lazy"></figure>
+    </div>
+
+    <h3><code>axescontour(*args, ax=None, nbins=4, arrowsize=20, colors="#5878A3", linewidths=1.2, **kwargs)</code></h3>
+    <div class="two">
+      <div>
+        <p>Same arguments as <code>ax.contour</code>. Returns the contour set, so <code>ax.clabel(cs)</code> works.</p>
+        <div class="code"><pre>cs = figkit.axescontour(X1, X2, Z,
+        levels=np.logspace(-<span class="tok-s">1</span>, <span class="tok-s">1.6</span>, <span class="tok-s">12</span>))
+figkit.axesplot(<span class="tok-s">1.21</span>, <span class="tok-s">0.82</span>, <span class="tok-s">"*"</span>, color=<span class="tok-s">"#D1535E"</span>)</pre><button class="copy" type="button">Copy</button></div>
+        <p>Pass <code>colors=None, cmap="fk.ocean"</code> to colour levels by a colormap. Both helpers can share an axes; the arrows are drawn once.</p>
+      </div>
+      <figure><img src="images/axescontour.png" alt="Contours of the bean function with its minimum marked by a red star" loading="lazy"><figcaption>The bean function (Martins &amp; Ning) and its minimum.</figcaption></figure>
+    </div>
+
+    <h3><code>plottriangle(x1, x2, x3, fill=False, fillcolor="k", ax=None, **kwargs)</code></h3>
+    <div class="two">
+      <div><p>Draws a triangle from its three corners as one closed line, optionally filled with <code>fillcolor</code>. Extra arguments style the outline.</p></div>
+      <figure><img src="images/plottriangle.png" alt="A filled amber triangle with a blue outlined triangle inside" loading="lazy" style="max-width: 360px"></figure>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <h2>Gallery</h2>
+    <p class="lede">A Jupiter-like planet, with belts and zones, a great spot and white ovals, from <code>tests/planet_test.py</code>, drawn with four figkit colormaps.</p>
+    <div class="gallery">
+      <figure><img src="images/jupiter_ember.png" alt="Planet in fk.ember" loading="lazy"><figcaption>fk.ember</figcaption></figure>
+      <figure><img src="images/jupiter_budapest.png" alt="Planet in fk.budapest" loading="lazy"><figcaption>fk.budapest</figcaption></figure>
+      <figure><img src="images/jupiter_storm_r.png" alt="Planet in fk.storm_r" loading="lazy"><figcaption>fk.storm_r</figcaption></figure>
+      <figure><img src="images/jupiter_terrain.png" alt="Planet in fk.terrain" loading="lazy"><figcaption>fk.terrain</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="develop">
+    <h2>Development</h2>
+    <h3>Tests</h3>
+    <p>The test scripts draw each palette, style and plotter and save the figures to <code>images/</code>. Run them from the project root:</p>
+    <div class="code"><pre>python -m tests.test_cmap      <span class="tok-c"># images/all_cmaps.pdf</span>
+python -m tests.test_ls        <span class="tok-c"># images/linestyles.pdf</span>
+python -m tests.test_styles    <span class="tok-c"># images/plotconfig/</span>
+python -m tests.planet_test    <span class="tok-c"># images/planets/</span></pre><button class="copy" type="button">Copy</button></div>
+    <h3>These docs</h3>
+    <p>The figures and the palette data on this page come from figkit itself. After changing palettes, styles or plotters, rebuild them:</p>
+    <div class="code"><pre>python docs/make_figures.py</pre><button class="copy" type="button">Copy</button></div>
+    <p>To host this page on GitHub Pages, push the repository to GitHub, then under <b>Settings → Pages</b> choose <b>Deploy from a branch</b>, your main branch, and the <code>/docs</code> folder.</p>
+  </section>
+
+  <footer>
+    figkit <span id="version-foot">0.1.0</span> · MIT licence · Created by Vighnesh JR.
+    Third-party colormaps: cmcrameri (Crameri), cmocean (Thyng et al.), colorcet (Kovesi).
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  const D = window.FIGKIT;
+  const toast = document.getElementById("toast");
+  let timer;
+  function copy(text, label) {
+    const done = () => {
+      toast.textContent = "Copied " + (label || text);
+      toast.classList.add("show");
+      clearTimeout(timer);
+      timer = setTimeout(() => toast.classList.remove("show"), 1400);
+    };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, done);
+    else done();
+  }
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    for (const k in attrs || {}) {
+      if (k === "style") n.style.cssText = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    }
+    kids.forEach(k => n.append(k));
+    return n;
+  }
+
+  // copy buttons on code blocks
+  document.querySelectorAll(".code .copy").forEach(btn => {
+    btn.addEventListener("click", () => copy(btn.previousElementSibling.innerText, "code"));
+  });
+
+  // style tabs
+  // all three images are in the page; the tabs only show one at a time
+  document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach(o => o.setAttribute("aria-selected", o === b));
+    document.querySelectorAll(".style-img").forEach(img => { img.hidden = img.dataset.style !== b.dataset.style; });
+  }));
+
+  if (!D) return;   // data.js missing: run docs/make_figures.py
+  document.getElementById("version").textContent = "v" + D.version;
+  document.getElementById("version-foot").textContent = D.version;
+
+  function swatch(name, hex) {
+    const b = el("button", { class: "swatch", type: "button", title: "Copy " + hex },
+      el("span", { class: "chip", style: "background:" + hex }),
+      el("span", { class: "meta" }, el("b", {}, name), el("span", {}, hex)));
+    b.addEventListener("click", () => copy(hex));
+    return b;
+  }
+  function palette(title, names, colours) {
+    const grid = el("div", { class: "swatches" });
+    colours.forEach(([n, hex]) => grid.append(swatch(n, hex)));
+    return el("div", { class: "palette" },
+      el("div", { class: "palette-head" }, el("strong", {}, title), el("code", {}, names)), grid);
+  }
+
+  const named = document.getElementById("named-palettes");
+  const labels = {
+    mdo: ["MDO", "mdo_colors · mdo_list · mdo_cycle"],
+    vig: ["Vig", "vig_colors · vig_list · vig_cycle"],
+  };
+  for (const key in D.named) {
+    const [title, names] = labels[key] || [key, key];
+    named.append(palette(title, names, Object.entries(D.named[key])));
+  }
+
+  const qual = document.getElementById("qual-palettes");
+  for (const key in D.qualitative) {
+    if (key in D.named) continue;
+    qual.append(palette(key, 'fk.' + key + ' · cycle("' + key + '")',
+      D.qualitative[key].map((hex, i) => [String(i + 1), hex])));
+  }
+
+  const groups = document.getElementById("cmap-groups");
+  for (const g in D.colormaps) {
+    const grid = el("div", { class: "cmaps" });
+    for (const name in D.colormaps[g]) {
+      const stops = D.colormaps[g][name];
+      const b = el("button", { class: "cmap", type: "button", title: "Copy fk." + name },
+        el("span", { class: "bar", style: "background:linear-gradient(90deg," + stops.join(",") + ")" }),
+        el("span", { class: "name" }, "fk." + name));
+      b.addEventListener("click", () => copy("fk." + name));
+      grid.append(b);
+    }
+    groups.append(el("div", { class: "cmap-group" }, el("h3", {}, g), grid));
+  }
+
+  // highlight the section in view
+  const links = [...document.querySelectorAll(".sidebar nav a")];
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
+    });
+  }, { rootMargin: "-20% 0px -70% 0px" });
+  document.querySelectorAll("main section").forEach(s => obs.observe(s));
+})();
+</script>
+</body>
+</html>
